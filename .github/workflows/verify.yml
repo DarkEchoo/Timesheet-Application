@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: sudo apt-get update && sudo apt-get install -y libwxgtk3.2-dev libsqlite3-dev libxlsxwriter-dev libssl-dev
       - run: cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build --parallel 2
       - run: ctest --test-dir build --output-on-failure
@@ -16,5 +16,24 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - run: python tests/windows_smoke.py
+  release:
+    needs: [reports, windows]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.head_commit.message == 'Release Timesheet Generator 1.1.1'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: sha256sum -c downloads/SHA256SUMS
+      - name: Publish verified Windows installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.1.1 --target "$GITHUB_SHA" --latest \
+            --title "Timesheet Generator 1.1.1" --notes-file downloads/Release.md \
+            downloads/Timesheet-Generator-1.1.1-Setup.exe downloads/SHA256SUMS

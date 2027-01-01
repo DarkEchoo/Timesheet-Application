@@ -108,6 +108,14 @@ for run in range(3):
         if app.poll() is None:
             app.kill()
     if run == 1:
-        subprocess.run([program / 'Uninstall.exe', '/S', '_?=' + str(program)], check=True, timeout=60)
-        assert not (program / 'TimesheetGenerator.exe').exists()
+        # NSIS starts a temporary copy so it can remove the original uninstaller.
+        # The launcher can exit before that process finishes deleting program files.
+        subprocess.run([program / 'Uninstall.exe', '/S'], check=True, timeout=60)
+        for _ in range(300):
+            if not program.exists():
+                break
+            time.sleep(.1)
+        if program.exists():
+            raise RuntimeError('Uninstall left files behind: ' + str(list(program.iterdir())))
+        print('Program folder removed')
         check_records()
