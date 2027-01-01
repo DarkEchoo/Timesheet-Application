@@ -1,0 +1,26 @@
+#include <windows.h>
+APPICON ICON "clock.ico"
+1 RT_MANIFEST "desktop.manifest"
+1 VERSIONINFO
+FILEVERSION 1,1,1,0
+PRODUCTVERSION 1,1,1,0
+FILEOS 0x40004
+FILETYPE 1
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "CompanyName", "Jesse Earl"
+   VALUE "ProductName", "Timesheet Generator"
+   VALUE "FileDescription", "Timesheet Generator"
+   VALUE "OriginalFilename", "TimesheetGenerator.exe"
+   VALUE "FileVersion", "1.1.1"
+   VALUE "ProductVersion", "1.1.1"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END

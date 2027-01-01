@@ -1,0 +1,39 @@
+Timesheet Generator 1.1.1  |  Windows x64
+
+1. Launch Timesheet Generator 1.1, then choose Set up admin.
+   Set a new password once. Each Windows account has its own database.
+   Later sessions use Admin sign in. Signing out keeps all saved data.
+2. Select Create employee. Fill in the name, ID and hourly rate.
+   A successful save closes the form and selects the new employee.
+3. Add shift. Use 24-hour or AM/PM times for up to six locations.
+   Deduct lunch in minutes once for the entire shift. Work intervals
+   cannot overlap or cross midnight. Double-click a row to inspect it.
+4. Export all shifts for one employee as CSV or XLSX. Weeks begin Sunday.
+   Weekly overtime counts hours above 40. Only admin Excel reports
+   include base pay, using saved shift rates without premiums. This is a time tracker.
+
+Upgrading from 1.0
+Keep your old app and back up your files. Search for employees.txt,
+including your old program folder, shortcut's Start in folder and
+%LOCALAPPDATA%\VirtualStore. Place a copy and the corresponding
+Name_Entries.csv files in one folder. Check for edits saved only to
+Excel. Sign in, then use Tools > Import version 1 records. Choose that
+folder. Confirm missing CSVs only for empty profiles. Duplicate IDs
+or invalid rows cancel the whole import. Check every employee and total
+before retiring the old copy. Excel-only changes need manual entry.
+The app does not import the old admin.config or search other accounts.
+
+Upgrading from 1.1.0
+Close the app before running setup. Use Admin sign in with your existing
+password. Earlier shifts use the profile rate at upgrade because earlier
+versions did not record historical rates. Verify against prior reports.
+
+Backups
+Admin > sign in, then Tools > Back up database creates a local copy.
+Automatic backups precede upgrades, deletions and imports into a populated
+database. Copy backups to a separate private location.
+Use Tools > Open data folder. Close the app before copying the folder.
+The database lives at %LOCALAPPDATA%\Timesheet Generator\timesheet.db.
+Keep a private backup, including before importing records. The password
+controls editing in the app. Data and exports are not encrypted. Only
+use this on a trusted Windows account. Uninstall leaves data in place.

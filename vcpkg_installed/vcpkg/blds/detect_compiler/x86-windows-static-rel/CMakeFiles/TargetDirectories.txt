@@ -1,2 +1,0 @@
-C:/Users/ogtop/source/repos/WXTest/vcpkg_installed/vcpkg/blds/detect_compiler/x86-windows-static-rel/CMakeFiles/edit_cache.dir
-C:/Users/ogtop/source/repos/WXTest/vcpkg_installed/vcpkg/blds/detect_compiler/x86-windows-static-rel/CMakeFiles/rebuild_cache.dir

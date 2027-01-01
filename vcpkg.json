@@ -1,10 +1,5 @@
 {
-  "dependencies": [
-    "libxlsxwriter",
-    "zlib",
-    "minizip",
-    "fmt",
-    "wxwidgets",
-    "sqlite3"
-  ]
+ "name": "timesheet-generator",
+ "version": "1.1.1",
+ "dependencies": ["wxwidgets", "libxlsxwriter", "sqlite3"]
 }

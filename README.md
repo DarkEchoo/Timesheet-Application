@@ -1,137 +1,65 @@
-Timesheet Generator
-A GUI and CLI-based timesheet management tool that allows employees to log daily work hours across multiple job locations and export timesheet data to CSV or Excel. Admins can manage employee data and enforce time entry validation policies.
+# Timesheet Generator
 
-Features
-General
-Add, edit, and view employees
+[**Download Timesheet Generator 1.1.1 for Windows x64**](https://github.com/DarkEchoo/Timesheet-Application/raw/refs/heads/main/downloads/Timesheet-Generator-1.1.1-Setup.exe) · [Quick start](installer/QuickStart.txt) · [SHA-256 checksum](downloads/SHA256SUMS)
 
-Track work entries with multiple job locations per day
+Track work at multiple locations and export employee hours to CSV or Excel. The installer runs for the current Windows account without administrator elevation. Use the download above. The older 1.0.0 release can fail to save a password or employee when launched from a protected directory.
 
-Validate input formats and lunch break policies
+## Start or upgrade
 
-Automatically calculates total and overtime hours
+1. Close Timesheet Generator and back up existing records. Run the installer and open **Timesheet Generator 1.1** from Start.
+2. On a new profile, choose **Set up admin** once. After restarting, choose **Admin sign in** to manage employees. If you already use 1.1.0, sign in with your existing password. Each Windows account has separate records.
+3. Choose **+ Create employee**, enter a name, unique ID and hourly rate, then save. The form closes and selects the new employee. Add a shift and check the net hours.
+4. Export all shifts for the selected employee. Standard mode supports time entry and hours-only reports. Only admin Excel exports include hourly rates and base pay. Sign out before leaving the computer.
 
-GUI (wxWidgets-based)
-Admin login system for secure access to editing features
+### Moving from 1.0
 
-Employee management (create, edit, delete)
+Copy `employees.txt` and matching `Name_Entries.csv` files together. Look in the old application folder, the shortcut's **Start in** directory and `%LOCALAPPDATA%\VirtualStore`. Keep the originals. Set a fresh password, then choose **Tools > Import version 1 records** and select the copied folder. The old password is never imported.
 
-Entry filtering and sorting (by date, job number, or job name)
+Check for missing CSVs before accepting empty profiles. Duplicate IDs, ambiguous names, inconsistent times and invalid rows cancel the batch. Reconcile the totals against original records, including any edits made only in Excel. Records that never reached disk cannot be recovered by this importer.
 
-View, edit, and export timesheets to .xlsx and .csv
+### Pay and scheduling
 
-Visual weekly summary including total and overtime hours
+Each shift stores its hourly rate when saved. Rate changes apply to new shifts. Upgraded or imported shifts use the rate available at migration, so compare those entries against earlier reports. Weeks start Sunday. Overtime is shown separately after 40 hours. Base pay excludes premiums and rounds to cents per shift. This is a time tracker, not a payroll calculator.
 
-CLI (Console)
-Create/select employees
+Use up to six non-overlapping locations per same-day shift. Enter one lunch deduction in minutes. For five or more hours, include a break. For shorter shifts enter 0 to 30 minutes. Overnight intervals are unsupported.
 
-Enter timesheets interactively
+## Data and recovery
 
-View, delete, and manage entries
+The app uses SQLite in `%LOCALAPPDATA%\Timesheet Generator\timesheet.db` regardless of the launch directory. Uninstall keeps this folder. **Tools > Back up database** creates a snapshot under **Backups**. The app also backs up before schema upgrades, deletions and imports into a populated database.
 
-Validate time and date formats
+Keep a separate private backup. To restore, close the app, move the entire data folder to a safe location, recreate the folder and copy a known-good snapshot into it as `timesheet.db`. Reopen and check records with the password used at backup time. Keep the original folder until verification is complete.
 
-Stores data as CSV locally
+Use a trusted Windows account. The admin password controls actions inside the app. Local files, backups and exports are unencrypted. Never commit personal data or passwords. Change any password previously stored in a public config file.
 
-Technologies Used
-C++17
+## Development
 
-wxWidgets (GUI)
+Open the repository as a CMake project. The former machine-specific Visual Studio project and generated dependencies have been retired. The desktop entry point is [TimeSheetApp.cpp](WXTest/TimeSheetApp.cpp). [Store.h](WXTest/Store.h) handles SQLite transactions, backups and password verification. [Records.h](WXTest/Records.h) handles imports and reporting.
 
-libxlsxwriter (Excel export)
+## Building
 
-Standard C++ STL (file I/O, vector, string, etc.)
+For Windows use a C++17 compiler, wxWidgets 3.2 (Unicode), SQLite, libxlsxwriter, a Windows SDK and CMake. One development option is Visual Studio 2022 with the C++ workload and vcpkg. From a Developer PowerShell with VCPKG_ROOT set, configure and test with the following commands.
 
-File Structure
-File	Description
-TimeSheet.cpp	CLI-based application logic and entry management
-TimeSheetApp.cpp	Main GUI application logic
-TimesheetFrame.h	GUI window frame declaration
-CSVExporter.cpp	Exports timesheet entries to CSV
-ExcelExporter.cpp	Exports timesheet entries to Excel (with pay info)
-TimeSheetLogic.h	Shared structures like Employee, WorkEntry, etc.
+~~~powershell
+cmake -S . -B build -A x64 "-DCMAKE_TOOLCHAIN_FILE=$env:VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake"
+cmake --build build --config Release
+ctest --test-dir build -C Release --output-on-failure
+~~~
 
-Build Instructions
-Windows (Visual Studio)
-Install wxWidgets and libxlsxwriter
+A vcpkg build may require different DLLs than the supplied release. Check its runtime dependencies before packaging. The installer recipe targets the supplied cross-build layout specifically. Do not reuse that file list for a different toolchain without updating it.
 
-Set up include and linker paths:
+The distributed build used GCC 14 MinGW-w64 posix x64 and a static wxWidgets 3.2.8 build with builtin PNG/zlib. The wx build required including wx/scopedptr.h in src/msw/dib.cpp. See installer/cross-build.sh for flags. DLLs are from MSYS2 UCRT64 SQLite 3.55.0, libxlsxwriter 1.2.5 and zlib 1.4. Build the installer with NSIS 3.11. The binary is unsigned.
 
-Include directories: wxWidgets/include, libxlsxwriter/include
+## Verification
 
-Linker: libxlsxwriter.lib, wxWidgets core libraries
+On Ubuntu 24.04 install `libwxgtk3.2-dev libsqlite3-dev libxlsxwriter-dev libssl-dev cmake g++ python3`. Run the following from the project root.
 
-Build the project using Visual Studio C++ (x64 recommended)
+```sh
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build --parallel 2
+ctest --test-dir build --output-on-failure
+sha256sum -c downloads/SHA256SUMS
+```
 
-Admin Mode
-First-time setup prompts for an admin password
+Storage tests cover reopen, password changes, duplicates, shift overlap, invalid dates, migration, backups, failed imports and damaged metadata. Python 3.8+ enables the Excel and CSV checks. On a disposable, clean Windows account, `python tests/windows_smoke.py` exercises the bundled installer, password setup, employee creation, restart, uninstall and reinstall. It deliberately refuses to run over an existing profile.
 
-Enables:
-
-Creating new employees
-
-Editing existing timesheets
-
-Deleting entries and employees
-
-Clearing all entries for a user
-
-Password is saved in a hidden config file: admin.config
-
-Export Details
-CSV (<EmployeeName>_Entries.csv)
-Includes:
-
-Date
-
-Job Number
-
-Locations (semicolon-separated)
-
-Descriptions
-
-Time In/Out
-
-Lunch break
-
-Total Hours
-
-Excel (<EmployeeName>_Timesheet.xlsx)
-
-
-Adds:
-
-Weekly hours tracking
-
-Overtime calculations
-
-Hourly wage
-
-Daily and weekly pay summaries
-
-Usage Notes
-Time format: HH:MM (24-hour)
-
-Date format: MM/DD/YYYY or MM-DD-YYYY
-
-Max locations per day: 6
-
-Lunch required: For shifts ≥ 5 hours
-
-Lunch limit: For shifts < 5 hours, lunch must be 0 or ≤ 0.5 hours
-
-Author
-Jesse Earl – 2025
-Feel free to reach out for contributions or suggestions.
-
-## Acknowledgements
-
-This application uses [wxWidgets](https://www.wxwidgets.org/), a C++ GUI library licensed under the wxWidgets Library License.
-
-https://www.wxwidgets.org/about/licence/
-
-This application uses [libxlsxwriter](https://libxlsxwriter.github.io/), a C library for creating Excel `.xlsx` files, licensed under the BSD 2-Clause License.
-
-See `THIRD_PARTY_LICENSES/libxlsxwriter_LICENSE.txt` for full license.
-See `THIRD_PARTY_LICENSES/wxWidgets_LICENSE.txt` for full license.
-
+[Project license](LICENSE) · [Third-party notices](installer/Notices.txt)
